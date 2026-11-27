@@ -33,8 +33,10 @@ type Client struct {
 
 // New returns a Client whose requests time out after the given duration.
 func New(timeout time.Duration) *Client {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.MaxIdleConnsPerHost = 16
 	return &Client{
-		httpClient: &http.Client{Timeout: timeout},
+		httpClient: &http.Client{Timeout: timeout, Transport: t},
 	}
 }
 
