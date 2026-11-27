@@ -82,3 +82,27 @@ func (c *Client) Get(ctx context.Context, rawURL string) (*Result, error) {
 		IsHTML:      isHTML,
 	}, nil
 }
+
+func (c *Client) Head(ctx context.Context, rawURL string) (*Result, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodHead, rawURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", UserAgent)
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return c.Get(ctx, rawURL)
+	}
+
+	return &Result{
+		URL:         rawURL,
+		StatusCode:  resp.StatusCode,
+		ContentType: resp.Header.Get("Content-Type"),
+	}, nil
+}

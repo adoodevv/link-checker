@@ -128,7 +128,12 @@ func worker(ctx context.Context, client *fetch.Client, jobs <-chan job, reports 
 func check(ctx context.Context, client *fetch.Client, j job) PageResult {
 	pr := PageResult{URL: j.url, Internal: j.internal}
 
-	res, err := client.Get(ctx, j.url)
+	fetchFn := client.Get
+	if !j.internal {
+		fetchFn = client.Head // external links are only checked, never parsed
+	}
+	res, err := fetchFn(ctx, j.url)
+	
 	if err != nil {
 		pr.Err = err
 		return pr
